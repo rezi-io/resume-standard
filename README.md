@@ -46,6 +46,11 @@
         <li><a href="#publication">Publication</a></li>
         <li><a href="#award">Award</a></li>
         <li><a href="#reference">Reference</a></li>
+        <li><a href="#research">Research</a></li>
+        <li><a href="#teaching">Teaching</a></li>
+        <li><a href="#military">Military</a></li>
+        <li><a href="#proposed-optional-extensions">Optional extensions</a></li>
+        <li><a href="#agents">Agents</a></li>
       </ul>
     </li>
     <li><a href="#additional-documentation">Additional Documentation</a></li>
@@ -138,7 +143,7 @@ Example:
 ./parser/lib/rms-parser ./pdf-examples/Software\ Engineer.pdf
 ```
 
-The parser will first check for the `Producer` metadata. If it contains "rms_v2", the parser will extract and return all available metadata that conforms to the Resume Metadata Standard.
+The parser returns extracted XMP properties. Check the version and required fields in your application before importing them.
 
 ### Example Output
 
@@ -242,9 +247,8 @@ The basic logic of the parser includes:
 
 1. Read a PDF file
 2. Extract the XMP metadata
-3. Check if the `Producer` field contains "rms_v2"
-4. If found, extract all metadata fields that match the Resume Metadata Standard schema
-5. Return the results as JSON
+3. Remove namespace prefixes from extracted properties
+4. Return the results as JSON. A successful extraction alone does not establish RMS compliance.
 
 ### Validating and Using the Data
 
@@ -287,7 +291,7 @@ Where:
    ```
    rms_{section}_count
    ```
-   For example: `rms_experience_count` indicates the total number of experience entries.
+   For example, `rms_experience_count` is the number of exported roles. Omit hidden entries, preserve display order and renumber visible entries without gaps. Count skill categories after grouping. The sample writer has 16 slots per section. Readers should tolerate counts that exceed the available entries.
 
 2. **Contact information**: Since contact details have only one instance, they don't require an index:
    ```
@@ -303,11 +307,11 @@ Where:
 ### Essential fields
 | Namespace         | Type | Example    |
 |:------------------|:-----|:-----------|
-| Producer          | Text | rms_v2.0.1 |
-| rms_schema_detail | Text | https://github.com/rezi-io/resume-standard|
+| producer          | Text | rms_v2.0.1 |
+| rms_schema_details | Text | https://github.com/rezi-io/resume-standard|
 
 Version of the standard used to generate the metadata. This field is essential for the parser to understand the structure of the metadata.
-You can review changelog [here](CHANGELOG.md)
+The XMP property `rms:producer` is distinct from the PDF document information field `Producer`.
 
 ### Contact
 | Namespace               | Type                | Example                     |
@@ -336,6 +340,8 @@ You can review changelog [here](CHANGELOG.md)
 | Namespace                                                                                                                                                  | Type    | Example                                                                                                                                                                               |
 |:-----------------------------------------------------------------------------------------------------------------------------------------------------------|:--------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | rms_experience_count                                                                                                                                       | Integer | 3<a href="#footnote-experience"><sup>1</sup></a>                                                                                                                                      |
+| `rms_experience_N_dateEndFormat` | Text | MMMM YYYY |
+| `rms_experience_N_dateBeginFormat` | Text | MMMM YYYY |
 | rms_experience_0_company<br/>rms_experience_1_company<br/>rms_experience_2_company<br/>...<br/>rms_experience_<a href="#footnote-experience">N</a>_company | Text    | Sony                                                                                                                                                                                  |
 | <span style="white-space:nowrap">rms_experience_<a href="#footnote-experience">N</a>_description</span>                                                    | Text    | • Negotiated best pricing for hardware and software quotes and procurement.<br/>• Realigned and managed Sprint Wireless and XO Communication vendor accounts to fit business needs... |
 | <span style="white-space:nowrap">rms_experience_<a href="#footnote-experience">N</a>_dateBegin</span>                                                      | Text    | June 2019                                                                                                                                                                             |
@@ -346,12 +352,13 @@ You can review changelog [here](CHANGELOG.md)
 | <span style="white-space:nowrap">rms_experience_<a href="#footnote-experience">N</a>_role</span>                                                           | Text    | IT Support Specialist                                                                                                                                                                 |
 | <span style="white-space:nowrap">rms_experience_<a href="#footnote-experience">N</a>_location</span>                                                       | Text    | Palo Alto, CA                                                                                                                                                                         |
 <hr/>
-<p><a id="footnote-experience"><sup>1</sup></a> : Integer from 0 to 15 giving the total number of items in this specific section.</p>
+<p><a id="footnote-experience"><sup>1</sup></a> : Count of exported entries (0–16). Indices run from 0 to 15.</p>
 
 ### Education
 | Namespace                                                                                                                                                          | Type    | Example                                |
 |:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------|:---------------------------------------|
 | rms_education_count                                                                                                                                                | Text | 3<a href="#footnote-education"><sup>1</sup></a> |
+| `rms_education_N_description` | Text | Honors program |
 | rms_education_0_institution<br/>rms_education_1_institution<br/>rms_education_2_institution<br/>...<br/>rms_education_<a href="#footnote-education">N</a>_institution | Text    | University of Wisconsin - Madison      |
 | <span style="white-space:nowrap">rms_education_<a href="#footnote-education">N</a>_qualification</span>                                                            | Text    | Bachelors of Science in Computer Science |
 | <span style="white-space:nowrap">rms_education_<a href="#footnote-education">N</a>_location</span>                                                                 | Text    | Madison, Wisconsin                     |
@@ -363,19 +370,20 @@ You can review changelog [here](CHANGELOG.md)
 | <span style="white-space:nowrap">rms_education_<a href="#footnote-education">N</a>_score</span>                                                                    | Text    | 3.81                                  |
 | <span style="white-space:nowrap">rms_education_<a href="#footnote-education">N</a>_scoreType</span>                                                                | Text    | GPA                                   |
 <hr/>
-<p><a id="footnote-education"><sup>1</sup></a> : Integer from 0 to 15 giving the total number of items in this specific section.</p>
+<p><a id="footnote-education"><sup>1</sup></a> : Count of exported entries (0–16). Indices run from 0 to 15.</p>
 
 ### Certification
 | Namespace                                                                                                                                                                      | Type    | Example                                 |
 |:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------|:----------------------------------------|
 | rms_certification_count                                                                                                                                                        | Text | 3<a href="#footnote-certification"><sup>1</sup></a> |
+| `rms_certification_N_dateTS` | Text | 1704067200000 |
 | rms_certification_0_name<br/>rms_certification_1_name<br/>rms_certification_2_name<br/>...<br/>rms_certification_<a href="#footnote-certification">N</a>_name                 | Text    | Project Management Professional (PMP)   |
 | <span style="white-space:nowrap">rms_certification_<a href="#footnote-certification">N</a>_department</span>                                                                  | Text    | Project Management Institute            |
 | <span style="white-space:nowrap">rms_certification_<a href="#footnote-certification">N</a>_date</span>                                                                        | Text    | 2014                                   |
 | <span style="white-space:nowrap">rms_certification_<a href="#footnote-certification">N</a>_dateFormat</span>                                                                  | Text    | YYYY                                   |
 | <span style="white-space:nowrap">rms_certification_<a href="#footnote-certification">N</a>_description</span>                                                                 | Text    | • Certified in a standardized and evolving set of project management principles. |
 <hr/>
-<p><a id="footnote-certification"><sup>1</sup></a> : Integer from 0 to 15 giving the total number of items in this specific section.</p>
+<p><a id="footnote-certification"><sup>1</sup></a> : Count of exported entries (0–16). Indices run from 0 to 15.</p>
 
 ### Coursework
 | Namespace                                                                                                                                                      | Type    | Example                                |
@@ -389,7 +397,7 @@ You can review changelog [here](CHANGELOG.md)
 | <span style="white-space:nowrap">rms_coursework_<a href="#footnote-coursework">N</a>_description</span>                                                       | Text    | • Coordinating on code with a small group of people. |
 | <span style="white-space:nowrap">rms_coursework_<a href="#footnote-coursework">N</a>_skill</span>                                                             | Text    | Teamwork                              |
 <hr/>
-<p><a id="footnote-coursework"><sup>1</sup></a> : Integer from 0 to 15 giving the total number of items in this specific section.</p>
+<p><a id="footnote-coursework"><sup>1</sup></a> : Count of exported entries (0–16). Indices run from 0 to 15.</p>
 
 ### Involvement
 | Namespace                                                                                                                                                                | Type    | Example                                |
@@ -406,7 +414,7 @@ You can review changelog [here](CHANGELOG.md)
 | <span style="white-space:nowrap">rms_involvement_<a href="#footnote-involvement">N</a>_role</span>                                                                        | Text    | Selected Member                       |
 | <span style="white-space:nowrap">rms_involvement_<a href="#footnote-involvement">N</a>_description</span>                                                                 | Text    | • Participated in forums and discussions presented by key economic thinkers and companies associated with the university. |
 <hr/>
-<p><a id="footnote-involvement"><sup>1</sup></a> : Integer from 0 to 15 giving the total number of items in this specific section.</p>
+<p><a id="footnote-involvement"><sup>1</sup></a> : Count of exported entries (0–16). Indices run from 0 to 15.</p>
 
 ### Project
 | Namespace                                                                                                                                            | Type    | Example                                |
@@ -424,7 +432,7 @@ You can review changelog [here](CHANGELOG.md)
 | <span style="white-space:nowrap">rms_project_<a href="#footnote-project">N</a>_description</span>                                                   | Text    | • Volunteered to help renovate a house and managed a team of 6. |
 | <span style="white-space:nowrap">rms_project_<a href="#footnote-project">N</a>_url</span>                                                           | Text    | https://github.com/username/project-repository |
 <hr/>
-<p><a id="footnote-project"><sup>1</sup></a> : Integer from 0 to 15 giving the total number of items in this specific section.</p>
+<p><a id="footnote-project"><sup>1</sup></a> : Count of exported entries (0–16). Indices run from 0 to 15.</p>
 
 ### Skill
 | Namespace                                                                                                                                  | Type    | Example                                |
@@ -433,7 +441,7 @@ You can review changelog [here](CHANGELOG.md)
 | rms_skill_0_category<br/>rms_skill_1_category<br/>rms_skill_2_category<br/>...<br/>rms_skill_<a href="#footnote-skill">N</a>_category    | Text    | Language                              |
 | <span style="white-space:nowrap">rms_skill_<a href="#footnote-skill">N</a>_keywords</span>                                                | Text    | French, English, Korean               |
 <hr/>
-<p><a id="footnote-skill"><sup>1</sup></a> : Integer from 0 to 15 giving the total number of items in this specific section.</p>
+<p><a id="footnote-skill"><sup>1</sup></a> : Count of exported entries (0–16). Indices run from 0 to 15.</p>
 
 ### Publication
 | Namespace                                                                                                                                                                    | Type    | Example                                |
@@ -448,7 +456,7 @@ You can review changelog [here](CHANGELOG.md)
 | <span style="white-space:nowrap">rms_publication_<a href="#footnote-publication">N</a>_description</span>                                                                    | Text    | • Researched and published a paper detailing new approaches to natural language processing using advanced neural network architectures. |
 | <span style="white-space:nowrap">rms_publication_<a href="#footnote-publication">N</a>_type</span>                                                                           | Text    | Academic Journal                      |
 <hr/>
-<p><a id="footnote-publication"><sup>1</sup></a> : Integer from 0 to 15 giving the total number of items in this specific section.</p>
+<p><a id="footnote-publication"><sup>1</sup></a> : Count of exported entries (0–16). Indices run from 0 to 15.</p>
 
 ### Award
 | Namespace                                                                                                                                          | Type    | Example                                |
@@ -461,7 +469,7 @@ You can review changelog [here](CHANGELOG.md)
 | <span style="white-space:nowrap">rms_award_<a href="#footnote-award">N</a>_dateFormat</span>                                                       | Text    | MMMM YYYY                             |
 | <span style="white-space:nowrap">rms_award_<a href="#footnote-award">N</a>_description</span>                                                      | Text    | • Awarded for outstanding contributions to the field of Computer Science Research during graduate studies. |
 <hr/>
-<p><a id="footnote-award"><sup>1</sup></a> : Integer from 0 to 15 giving the total number of items in this specific section.</p>
+<p><a id="footnote-award"><sup>1</sup></a> : Count of exported entries (0–16). Indices run from 0 to 15.</p>
 
 ### Reference
 | Namespace                                                                                                                                                | Type    | Example                                |
@@ -474,7 +482,80 @@ You can review changelog [here](CHANGELOG.md)
 | <span style="white-space:nowrap">rms_reference_<a href="#footnote-reference">N</a>_organization</span>                                                  | Text    | University of California, Berkeley    |
 | <span style="white-space:nowrap">rms_reference_<a href="#footnote-reference">N</a>_role</span>                                                          | Text    | Department Chair                      |
 <hr/>
-<p><a id="footnote-reference"><sup>1</sup></a> : Integer from 0 to 15 giving the total number of items in this specific section.</p>
+<p><a id="footnote-reference"><sup>1</sup></a> : Count of exported entries (0–16). Indices run from 0 to 15.</p>
+
+### Research
+
+`rms_research_count` gives the number of visible entries. Use zero-based indices starting at 0. The example writer supports indices 0 through 15.
+
+| Key | Example |
+| --- | --- |
+| `rms_research_0_position` | Research assistant |
+| `rms_research_0_project` | Urban mobility |
+| `rms_research_0_fundingSource` | University grant |
+| `rms_research_0_description` | Analyzed transit surveys |
+
+### Teaching
+
+`rms_teaching_count` gives the number of visible entries. Use zero-based indices starting at 0. The example writer supports indices 0 through 15.
+
+| Key | Example |
+| --- | --- |
+| `rms_teaching_0_position` | Lecturer |
+| `rms_teaching_0_course` | Statistics |
+| `rms_teaching_0_institution` | City University |
+| `rms_teaching_0_department` | Mathematics |
+
+### Military
+
+`rms_military_count` gives the number of visible entries. Use zero-based indices starting at 0. The example writer supports indices 0 through 15.
+
+| Key | Example |
+| --- | --- |
+| `rms_military_0_title` | Logistics officer |
+| `rms_military_0_branch` | Army |
+| `rms_military_0_location` | Boston, MA |
+| `rms_military_0_description` | Coordinated supply deliveries |
+
+#### Dates for research, teaching and military service
+
+Append any of these optional suffixes to the indexed prefix, for example `rms_teaching_0_dateBegin`. All values are text.
+
+| Suffix | Example |
+| --- | --- |
+| `dateBegin`, `dateEnd` | January 2024 |
+| `dateBeginFormat`, `dateEndFormat` | January 2006 (Go layout) |
+| `dateBeginTS`, `dateEndTS` | 1704067200 (Unix seconds in Rezi exports) |
+| `isCurrent` | true or false |
+
+An ongoing entry can omit the end date. Readers should accept both seconds and milliseconds in exports.
+
+### Proposed optional extensions
+
+These properties are supported by the sample ExifTool configuration. Existing RMS v2 files can omit them. The Rezi PDF exporter does not yet emit them. Only export information visible on the resume.
+
+| Key | Meaning | Example |
+| --- | --- | --- |
+| `rms_contact_jobTitle` | Professional headline | Data analyst |
+| `rms_experience_0_companyDescription` | Short description of the employer, separate from role accomplishments | Regional transport operator |
+| `rms_involvement_0_isCurrent` | Ongoing involvement | true |
+| `rms_project_0_isCurrent` | Ongoing project with no end date | true |
+
+For promotions, keep each role as a separate experience with its own dates and company. A visual grouping alone does not establish a promotion. Map a project's duration to its existing start and end fields.
+
+#### Agents
+
+Use the singular prefix `agent` for entries in the Agents section, following the convention for projects and awards. Use indices 0–15. Keep skills attached to the corresponding agent.
+
+| Key | Meaning | Example |
+| --- | --- | --- |
+| `rms_agent_count` | Number of exported agents | 1 |
+| `rms_agent_0_name` | Agent name | Ticket triage assistant |
+| `rms_agent_0_date` | Display date | January 2024 |
+| `rms_agent_0_dateFormat` | Display format | MMMM YYYY |
+| `rms_agent_0_dateTS` | Unix milliseconds | 1704067200000 |
+| `rms_agent_0_description` | Plain text description | Routes support requests by topic. |
+| `rms_agent_0_skills` | Skills as entered | Classification, routing |
 
 ## Additional Documentation
 
@@ -486,7 +567,7 @@ You can review changelog [here](CHANGELOG.md)
     - `MMMM YYYY` (e.g., "June 2021") - Used for most work experiences, projects, etc.
     - Other formats should be specified in the corresponding `dateFormat` field
 
-- **Timestamp Fields**: All `dateTS` fields store Unix timestamps in milliseconds since epoch (January 1, 1970).
+- **Timestamp Fields**: Write Unix milliseconds since January 1, 1970 UTC. Some Rezi exports use Unix seconds across all dated sections. For example, 1704067200 seconds and 1704067200000 milliseconds both identify January 1, 2024 UTC.
     - This provides a standardized way to store and compare dates programmatically
     - Example: `1622505600000` represents June 1, 2021, 00:00:00 UTC
 
@@ -500,8 +581,8 @@ You can review changelog [here](CHANGELOG.md)
         - Behance: `username` or `behance.net/username`
 
 #### Handling Missing Data
-- **Empty Fields**: Use `n/a` for fields that are intentionally left blank rather than omitting them
-    - This indicates that the field was considered but has no value
+- **Empty Fields**: Readers should accept omitted properties and the legacy placeholder `n/a`
+    - Never display the placeholder as resume content
     - Example: `"rms_contact_github": "n/a"`
 - **Unknown Dates**: For current positions where end date is unknown, use `Present` in the date field and omit the dateTS field
 

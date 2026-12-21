@@ -433,12 +433,12 @@ private:
         const size_t endLen = strlen(xmpEnd);
 
         // Scan for start marker
-        for (size_t i = 0; i < content.size() - len1; ++i) {
+        for (size_t i = 0; i + std::min(len1, len2) <= content.size(); ++i) {
             if ((i + len1 <= content.size() && content.compare(i, len1, xmpStart1) == 0) ||
                 (i + len2 <= content.size() && content.compare(i, len2, xmpStart2) == 0)) {
 
                 // Found a start marker, now look for the end
-                for (size_t j = i; j < content.size() - endLen; ++j) {
+                for (size_t j = i; j + endLen <= content.size(); ++j) {
                     if (content.compare(j, endLen, xmpEnd) == 0) {
                         // Found complete XMP block
                         std::string xmpBlock = content.substr(i, j + endLen - i);
