@@ -23,17 +23,17 @@ The Resume Metadata Standard (RMS) can be implemented using ExifTool, a powerful
 #### Adding Resume Metadata to a PDF
 
 ```bash
-exiftool -producer="rms_v2.0.1" \
-         -rms_schema_details="https://github.com/rezi-io/resume-standard" \
-         -rms_contact_fullName="John Doe" \
-         -rms_contact_email="john.doe@example.com" \
-         -rms_contact_phone="+1 (555) 123-4567" \
-         -rms_experience_count=2 \
-         -rms_experience_0_company="Tech Company Inc." \
-         -rms_experience_0_role="Senior Developer" \
-         -rms_experience_0_dateBegin="2020-01" \
-         -rms_experience_0_dateEnd="2023-03" \
-         -rms_experience_0_description="Led development team for enterprise applications." \
+exiftool -XMP-rms:producer="rms_v2.0.1" \
+         -XMP-rms:rms_schema_details="https://github.com/rezi-io/resume-standard" \
+         -XMP-rms:rms_contact_fullName="John Doe" \
+         -XMP-rms:rms_contact_email="john.doe@example.com" \
+         -XMP-rms:rms_contact_phone="+1 (555) 123-4567" \
+         -XMP-rms:rms_experience_count=1 \
+         -XMP-rms:rms_experience_0_company="Tech Company Inc." \
+         -XMP-rms:rms_experience_0_role="Senior Developer" \
+         -XMP-rms:rms_experience_0_dateBegin="January 2020" \
+         -XMP-rms:rms_experience_0_dateEnd="March 2023" \
+         -XMP-rms:rms_experience_0_description="Led development team for enterprise applications." \
          resume.pdf
 ```
 

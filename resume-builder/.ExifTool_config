@@ -1475,6 +1475,35 @@
     "rms_reference_15_organization" => { Writable => 'string' },
     "rms_reference_15_role" => { Writable => 'string' },
 
+
+    # Optional extensions for visible resume content
+    "rms_contact_jobTitle" => { Writable => 'string' },
+    "rms_agent_count" => { Writable => 'integer' },
+    (map {
+        my $index = $_;
+        (map { ("rms_agent_${index}_$_" => { Writable => 'string' }) }
+            qw(name date dateTS dateFormat description skills)),
+        "rms_experience_${index}_companyDescription" => { Writable => 'string' },
+        "rms_involvement_${index}_isCurrent" => { Writable => 'string' },
+        "rms_project_${index}_isCurrent" => { Writable => 'string' },
+    } 0..15),
+
+    # Shared duration fields for indexed sections
+    (map {
+        my $section = $_;
+        my %specific = (
+            research => [qw(position project fundingSource description)],
+            teaching => [qw(position course institution department)],
+            military => [qw(title branch location description)],
+        );
+        my @fields = (@{$specific{$section}}, qw(dateBegin dateBeginTS dateBeginFormat
+            dateEnd dateEndTS dateEndFormat isCurrent));
+        ("rms_${section}_count" => { Writable => 'integer' },
+         map {
+             my $index = $_;
+             map { ("rms_${section}_${index}_$_" => { Writable => 'string' }) } @fields
+         } 0..15)
+    } qw(research teaching military)),
 );
 #------------------------------------------------------------------------------
 1;  #end
